@@ -2,15 +2,14 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Your Broker API",
-    "description": "API RESTful que simula o funcionamento de uma corretora de investimentos. \n\n Para apresentação visual da API em funcionamento, é possível acessar um front-end com funcionalidades básicas, neste [endereço](https://your-broker-front.herokuapp.com). \n\n Repositório do GitHub disponível [aqui](https://github.com/leobmend).",
+    "description": "Simulador de corretora desenvolvido em 2022 para o case XP/Trybe. Use dados fictícios. Se o serviço de cotações falhar, a API gera preços aleatórios. [Código da API](https://github.com/leobmend/your-broker) · [Interface React](https://github.com/leobmend/your-broker-front)",
     "contact": {
       "email": "leo.bmendonca@gmail.com"
     },
     "version": "1.0.0"
   },
   "servers": [
-    { "url": "https://your-broker.herokuapp.com/", "description": "Produção Heroku" },
-    { "url": "http://localhost:3001/", "description": "Desenvolvimento local" }
+    { "url": "/", "description": "Instância atual da API" }
   ],
   "paths": {
     "/credenciais/cadastrar": {
@@ -23,7 +22,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Novo Cliente"
+                "$ref": "#/components/schemas/NovoCliente"
               }
             }
           }
@@ -38,7 +37,7 @@
                   "properties": {
                     "token": {
                       "type": "string",
-                      "example": "jwt-token-encripted"
+                      "example": "token-jwt"
                     }
                   }
                 }
@@ -76,7 +75,7 @@
                   "properties": {
                     "token": {
                       "type": "string",
-                      "example": "jwt-token-encripted"
+                      "example": "token-jwt"
                     }
                   }
                 }
@@ -94,7 +93,7 @@
     },
     "/ativos": {
       "get": {
-        "summary": "Retorna até 10 items da lista de ativos a partir de um termo de busca",
+        "summary": "Retorna até 10 itens da lista de ativos a partir de um termo de busca",
         "description": "Rota responsável por buscar ativos pelo parâmetro 'termo' definido pelo usuário e então retornar até 10 ativos do resultado. É possível realizar a paginação dos resultados utilizando o parâmetro 'pag'",
         "tags": ["Ativos"],
         "parameters": [
@@ -162,7 +161,6 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": "object",
                       "$ref": "#/components/schemas/Ativo"
                     }
                   }
@@ -202,7 +200,6 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": "object",
                       "$ref": "#/components/schemas/Cliente"
                     }
                   }
@@ -217,7 +214,7 @@
       },
       "patch": {
         "summary": "Edita as informações do cliente",
-        "description": "Rota responsável pela edição das informações do cliente. A rota recebe no mínimo um dos três items a seguir: 'nome', 'email' e 'senha'. Retornando o cliente atualizado.",
+        "description": "Rota responsável pela edição das informações do cliente. Informe pelo menos um campo entre nome, email e senha. A resposta traz o perfil atualizado.",
         "tags": ["Clientes"],
         "security": [{ "bearerAuth": [] }],
         "parameters": [
@@ -236,21 +233,20 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Edição Cliente"
+                "$ref": "#/components/schemas/EdicaoCliente"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Busca realizada com sucesso",
+            "description": "Cliente atualizado com sucesso",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": "object",
                       "$ref": "#/components/schemas/Cliente"
                     }
                   }
@@ -284,16 +280,6 @@
             }
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Novo Cliente"
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "Busca realizada com sucesso",
@@ -347,7 +333,7 @@
                     "data": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/Transação"
+                        "$ref": "#/components/schemas/Transacao"
                       }
                     }
                   }
@@ -381,7 +367,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Nova Transação"
+                "$ref": "#/components/schemas/NovaTransacao"
               }
             }
           }
@@ -395,13 +381,15 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": "object",
-                      "$ref": "#/components/schemas/Transação"
+                      "$ref": "#/components/schemas/Transacao"
                     }
                   }
                 }
               }
             }
+          },
+          "400": {
+            "description": "Tipo ou valor inválido"
           },
           "401": {
             "description": "Cliente não autorizado"
@@ -440,7 +428,7 @@
                     "data": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/Operação"
+                        "$ref": "#/components/schemas/Operacao"
                       }
                     }
                   }
@@ -474,7 +462,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Nova Operação"
+                "$ref": "#/components/schemas/NovaOperacao"
               }
             }
           }
@@ -488,13 +476,15 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": "object",
-                      "$ref": "#/components/schemas/Operação"
+                      "$ref": "#/components/schemas/Operacao"
                     }
                   }
                 }
               }
             }
+          },
+          "400": {
+            "description": "Tipo, ativo ou quantidade inválida"
           },
           "401": {
             "description": "Cliente não autorizado"
@@ -515,7 +505,7 @@
       }
     },
     "schemas": {
-      "Novo Cliente": {
+      "NovoCliente": {
         "type": "object",
         "required": ["nome", "email", "senha"],
         "properties": {
@@ -535,7 +525,7 @@
           "senha": "123123"
         }
       },
-      "Edição Cliente": {
+      "EdicaoCliente": {
         "type": "object",
         "properties": {
           "nome": {
@@ -611,7 +601,7 @@
         },
         "example": {
           "codAtivo": "MGLU3",
-          "nome": "MAGAZ LUIZA",
+          "empresa": "MAGAZ LUIZA",
           "qtdeAtivo": 100000,
           "valor": 3.5
         }
@@ -639,14 +629,15 @@
           "valor": 3.5
         }
       },
-      "Operação": {
+      "Operacao": {
         "type": "object",
         "properties": {
           "codOperacao": {
             "type": "integer"
           },
           "data": {
-            "type": "timestamp"
+            "type": "string",
+            "format": "date-time"
           },
           "codCliente": {
             "type": "integer"
@@ -658,10 +649,11 @@
             "type": "integer"
           },
           "tipo": {
-            "type": "compra | venda"
+            "type": "string",
+            "enum": ["compra", "venda"]
           },
           "valor": {
-            "type": "decimal"
+            "type": "number"
           }
         },
         "example": {
@@ -674,7 +666,7 @@
           "valor": 3.5
         }
       },
-      "Nova Operação": {
+      "NovaOperacao": {
         "type": "object",
         "required": ["codAtivo", "qtdeAtivo", "tipo"],
         "properties": {
@@ -685,7 +677,8 @@
             "type": "integer"
           },
           "tipo": {
-            "type": "compra | venda"
+            "type": "string",
+            "enum": ["compra", "venda"]
           }
         },
         "example": {
@@ -694,23 +687,25 @@
           "tipo": "compra"
         }
       },
-      "Transação": {
+      "Transacao": {
         "type": "object",
         "properties": {
           "codTransacao": {
             "type": "integer"
           },
           "data": {
-            "type": "timestamp"
+            "type": "string",
+            "format": "date-time"
           },
           "codCliente": {
             "type": "integer"
           },
           "tipo": {
-            "type": "deposito | saque"
+            "type": "string",
+            "enum": ["deposito", "saque"]
           },
           "valor": {
-            "type": "decimal"
+            "type": "number"
           }
         },
         "example": {
@@ -721,15 +716,16 @@
           "valor": 1000
         }
       },
-      "Nova Transação": {
+      "NovaTransacao": {
         "type": "object",
         "required": ["tipo", "valor"],
         "properties": {
           "tipo": {
-            "type": "deposito | saque"
+            "type": "string",
+            "enum": ["deposito", "saque"]
           },
           "valor": {
-            "type": "decimal"
+            "type": "number"
           }
         },
         "example": {
