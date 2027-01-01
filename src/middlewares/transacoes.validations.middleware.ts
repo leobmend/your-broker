@@ -6,9 +6,9 @@ import { IPostTrancasao } from '../interfaces/transacoes.interface';
 
 import HttpError from '../utils/HttpError';
 
-const transacaoSchema: ObjectSchema = Joi.object(
+const transacaoSchema: ObjectSchema<IPostTrancasao> = Joi.object(
   {
-    tipo: Joi.valid('saque', 'deposito').required(),
+    tipo: Joi.string().lowercase().valid('saque', 'deposito').required(),
     valor: Joi.number().positive().required(),
   },
 ).messages(
@@ -25,13 +25,11 @@ const transacaoValidationMiddleware = (
   _res: Response,
   next: NextFunction,
 ) => {
-  const transacao: IPostTrancasao = req.body;
-  const { error } = transacaoSchema.validate(
-    { ...transacao, tipo: transacao.tipo.toLowerCase() },
-  );
+  const { error, value } = transacaoSchema.validate(req.body);
 
   if (error) throw new HttpError(StatusCodes.BAD_REQUEST, error.message);
 
+  req.body = value;
   next();
 };
 
