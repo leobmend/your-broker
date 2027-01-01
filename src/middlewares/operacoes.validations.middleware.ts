@@ -6,9 +6,9 @@ import { IPostOperacao } from '../interfaces/operacoes.interface';
 
 import HttpError from '../utils/HttpError';
 
-const operacaoSchema: ObjectSchema = Joi.object(
+const operacaoSchema: ObjectSchema<IPostOperacao> = Joi.object(
   {
-    tipo: Joi.valid('compra', 'venda').required(),
+    tipo: Joi.string().lowercase().valid('compra', 'venda').required(),
     codAtivo: Joi.string().min(2).required(),
     qtdeAtivo: Joi.number().integer().positive().required(),
   },
@@ -29,13 +29,11 @@ const operacaoValidationMiddleware = (
   _res: Response,
   next: NextFunction,
 ) => {
-  const operacao: IPostOperacao = req.body;
-  const { error } = operacaoSchema.validate(
-    { ...operacao, tipo: operacao.tipo.toLowerCase() },
-  );
+  const { error, value } = operacaoSchema.validate(req.body);
 
   if (error) throw new HttpError(StatusCodes.BAD_REQUEST, error.message);
 
+  req.body = value;
   next();
 };
 

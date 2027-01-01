@@ -10,6 +10,8 @@ import Operacao from '../database/models/operacoes.model';
 
 import HttpError from '../utils/HttpError';
 
+const toCents = (value: number): number => Math.round(value * 100);
+
 const getByCliente = async (codCliente: number): Promise<IOperacao[]> => {
   await clientesService.getByCod(codCliente);
 
@@ -22,7 +24,8 @@ const createCompra = async (operacao: IPostOperacaoFull): Promise<IOperacao> => 
   const cliente = await clientesService.getByCod(operacao.codCliente) as ICliente;
   const ativo = await ativosService.getByCod(operacao.codAtivo);
 
-  const newSaldo = cliente.saldo - ativo.valor * operacao.qtdeAtivo;
+  const unitPrice = toCents(ativo.valor);
+  const newSaldo = (toCents(cliente.saldo) - unitPrice * operacao.qtdeAtivo) / 100;
   const newQtdeAtivo = ativo.qtdeAtivo - operacao.qtdeAtivo;
 
   if (newQtdeAtivo < 0) {
@@ -56,7 +59,7 @@ const createCompra = async (operacao: IPostOperacaoFull): Promise<IOperacao> => 
   await clientesService.updateSaldo(operacao.codCliente, newSaldo);
   await ativosService.updateQtde(operacao.codAtivo, newQtdeAtivo);
 
-  const newOperacao = await Operacao.create({ ...operacao, valor: ativo.valor });
+  const newOperacao = await Operacao.create({ ...operacao, valor: unitPrice / 100 });
   return newOperacao;
 };
 
@@ -65,7 +68,8 @@ const createVenda = async (operacao: IPostOperacaoFull): Promise<IOperacao> => {
   const ativo = await ativosService.getByCod(operacao.codAtivo);
   const investimento = await investimentosService.getByCod(operacao.codCliente, operacao.codAtivo);
 
-  const newSaldo = cliente.saldo + ativo.valor * operacao.qtdeAtivo;
+  const unitPrice = toCents(ativo.valor);
+  const newSaldo = (toCents(cliente.saldo) + unitPrice * operacao.qtdeAtivo) / 100;
   const newQtdeInvestimento = investimento.qtdeAtivo - operacao.qtdeAtivo;
   const newQtdeAtivo = ativo.qtdeAtivo + operacao.qtdeAtivo;
 
@@ -84,15 +88,15 @@ const createVenda = async (operacao: IPostOperacaoFull): Promise<IOperacao> => {
   await investimentosService.updateQtde(newInvestimento);
 
   const newOperacao = await Operacao.create(
-    { ...operacao, valor: ativo.valor },
+    { ...operacao, valor: unitPrice / 100 },
   );
   return newOperacao;
 };
 
-const transacoesService = {
+const operacoesService = {
   getByCliente,
   createCompra,
   createVenda,
 };
 
-export default transacoesService;
+export default operacoesService;
